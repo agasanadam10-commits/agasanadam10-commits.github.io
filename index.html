@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Casey Chat — Быстрый и безопасный мессенджер</title>
+<style>
+  :root {
+    --bg: #05060a;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-highlight: rgba(255, 255, 255, 0.22);
+    --text: #f5f5f7;
+    --text-secondary: #a1a1a6;
+    --accent: #0a84ff;
+    --accent-glow: rgba(10, 132, 255, 0.45);
+    --spring: cubic-bezier(0.32, 0.72, 0, 1);
+    --radius: 28px;
+    --radius-sm: 18px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Background orbs */
+  .bg-orbs {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.55;
+    animation: float 18s var(--spring) infinite alternate;
+  }
+
+  .orb-1 {
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle at 30% 30%, #0a84ff, #5e5ce6 60%, transparent 70%);
+    top: -180px;
+    left: -120px;
+  }
+
+  .orb-2 {
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle at 70% 40%, #bf5af2, #ff375f 55%, transparent 70%);
+    bottom: -100px;
+    right: -80px;
+    animation-delay: -6s;
+  }
+
+  .orb-3 {
+    width: 360px;
+    height: 360px;
+    background: radial-gradient(circle at 40% 60%, #30d158, #64d2ff 50%, transparent 70%);
+    top: 45%;
+    left: 55%;
+    animation-delay: -12s;
+  }
+
+  @keyframes float {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(40px, -50px) scale(1.08); }
+  }
+
+  /* Glass utility */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(28px) saturate(180%);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      inset 0 -1px 0 rgba(0,0,0,0.15),
+      0 8px 32px rgba(0,0,0,0.35);
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ========== HERO ========== */
+  .hero {
+    padding: 56px 0 40px;
+    text-align: center;
+  }
+
+  .app-icon-wrap {
+    width: 118px;
+    height: 118px;
+    margin: 0 auto 22px;
+    border-radius: 28px;
+    padding: 6px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.25), rgba(255,255,255,0.04));
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.15),
+      0 12px 40px rgba(0,0,0,0.45),
+      0 0 60px var(--accent-glow);
+    position: relative;
+  }
+
+  .app-icon-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 28px;
+    background: linear-gradient(135deg, rgba(255,255,255,0.35) 0%, transparent 45%, transparent 55%, rgba(255,255,255,0.08) 100%);
+    pointer-events: none;
+  }
+
+  .app-icon {
+    width: 100%;
+    height: 100%;
+    border-radius: 22px;
+    object-fit: cover;
+    display: block;
+    background: linear-gradient(135deg, #1c1c1e, #2c2c2e);
+  }
+
+  .app-name {
+    font-size: 2.35rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-bottom: 10px;
+    background: linear-gradient(180deg, #fff 30%, #c7c7cc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .slogan {
+    font-size: 1.12rem;
+    color: var(--text-secondary);
+    max-width: 420px;
+    margin: 0 auto 36px;
+    font-weight: 400;
+  }
+
+  /* ========== PILL SWITCHER ========== */
+  .switcher-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 36px;
+  }
+
+  .pill-switcher {
+    position: relative;
+    display: flex;
+    background: rgba(255,255,255,0.06);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    border-radius: var(--radius-pill);
+    padding: 5px;
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      0 4px 20px rgba(0,0,0,0.25);
+  }
+
+  .pill-btn {
+    position: relative;
+    z-index: 2;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    font-weight: 560;
+    padding: 11px 28px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: color 0.35s var(--spring);
+    font-family: inherit;
+  }
+
+  .pill-btn.active {
+    color: #fff;
+  }
+
+  .pill-indicator {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    height: calc(100% - 10px);
+    width: calc(50% - 5px);
+    border-radius: var(--radius-pill);
+    background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.06));
+    border: 1px solid rgba(255,255,255,0.2);
+    box-shadow:
+      0 2px 12px rgba(0,0,0,0.3),
+      inset 0 1px 0 rgba(255,255,255,0.25);
+    transition: transform 0.45s var(--spring);
+    z-index: 1;
+  }
+
+  .pill-switcher[data-active="ios"] .pill-indicator {
+    transform: translateX(100%);
+  }
+
+  /* ========== TAB CONTENT ========== */
+  .tab-content {
+    position: relative;
+  }
+
+  .tab-pane {
+    display: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.4s var(--spring), transform 0.4s var(--spring);
+  }
+
+  .tab-pane.active {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Android tab */
+  .download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto 22px;
+    padding: 18px 28px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, #0a84ff, #5e5ce6);
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1px solid rgba(255,255,255,0.25);
+    box-shadow:
+      0 8px 28px var(--accent-glow),
+      inset 0 1px 0 rgba(255,255,255,0.3),
+      inset 0 -2px 0 rgba(0,0,0,0.15);
+    transition: transform 0.35s var(--spring), box-shadow 0.35s var(--spring);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .download-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.25) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s var(--spring);
+  }
+
+  .download-btn:hover {
+    transform: scale(1.03);
+    box-shadow: 0 12px 36px var(--accent-glow);
+  }
+
+  .download-btn:hover::before {
+    transform: translateX(100%);
+  }
+
+  .download-btn:active {
+    transform: scale(0.97);
+  }
+
+  .android-icon {
+    width: 26px;
+    height: 26px;
+    fill: currentColor;
+  }
+
+  .version-tag {
+    font-size: 0.82rem;
+    opacity: 0.85;
+    font-weight: 500;
+    margin-left: 4px;
+  }
+
+  .steps-tip {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    text-align: left;
+    line-height: 1.55;
+  }
+
+  .steps-tip strong {
+    color: var(--text);
+  }
+
+  /* iOS steps */
+  .ios-steps {
+    display: grid;
+    gap: 16px;
+  }
+
+  .step-card {
+    display: flex;
+    gap: 18px;
+    padding: 18px;
+    border-radius: var(--radius);
+    align-items: flex-start;
+    transition: transform 0.4s var(--spring);
+  }
+
+  .step-card:hover {
+    transform: translateY(-3px);
+  }
+
+  .step-num {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(10,132,255,0.35), rgba(94,92,230,0.25));
+    border: 1px solid rgba(255,255,255,0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #fff;
+  }
+
+  .step-body {
+    flex: 1;
+  }
+
+  .step-title {
+    font-weight: 600;
+    font-size: 1.02rem;
+    margin-bottom: 6px;
+  }
+
+  .step-desc {
+    font-size: 0.92rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+  }
+
+  .copy-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .link-box {
+    flex: 1;
+    min-width: 180px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.25);
+    border: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.82rem;
+    color: #64d2ff;
+    word-break: break-all;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .copy-btn {
+    padding: 10px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.08);
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 560;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.3s var(--spring);
+    white-space: nowrap;
+  }
+
+  .copy-btn:hover {
+    background: rgba(255,255,255,0.14);
+  }
+
+  .copy-btn.copied {
+    background: rgba(48, 209, 88, 0.25);
+    border-color: rgba(48, 209, 88, 0.4);
+  }
+
+  /* iPhone mock frame for step images */
+  .phone-frame {
+    width: 92px;
+    flex-shrink: 0;
+    border-radius: 18px;
+    padding: 5px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.22), rgba(255,255,255,0.04));
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.12),
+      0 8px 24px rgba(0,0,0,0.4);
+    position: relative;
+  }
+
+  .phone-frame::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 5px;
+    background: #111;
+    border-radius: 4px;
+    z-index: 2;
+  }
+
+  .phone-screen {
+    width: 100%;
+    aspect-ratio: 9/19.5;
+    border-radius: 13px;
+    background: #1c1c1e;
+    overflow: hidden;
+    display: block;
+    object-fit: cover;
+  }
+
+  .phone-placeholder {
+    width: 100%;
+    aspect-ratio: 9/19.5;
+    border-radius: 13px;
+    background: linear-gradient(160deg, #2c2c2e, #1c1c1e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #636366;
+    font-size: 0.7rem;
+    text-align: center;
+    padding: 8px;
+  }
+
+  /* ========== GALLERY ========== */
+  .section-title {
+    text-align: center;
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin: 52px 0 24px;
+    letter-spacing: -0.02em;
+  }
+
+  .gallery {
+    display: flex;
+    gap: 18px;
+    overflow-x: auto;
+    padding: 12px 4px 28px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .gallery::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-item {
+    flex: 0 0 200px;
+    scroll-snap-align: center;
+    text-align: center;
+  }
+
+  .gallery-phone {
+    width: 100%;
+    border-radius: 28px;
+    padding: 8px;
+    background: linear-gradient(160deg, rgba(255,255,255,0.2), rgba(255,255,255,0.03));
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.12),
+      0 16px 40px rgba(0,0,0,0.45);
+    margin-bottom: 14px;
+    transition: transform 0.4s var(--spring);
+  }
+
+  .gallery-phone:hover {
+    transform: translateY(-6px) scale(1.02);
+  }
+
+  .gallery-phone::before {
+    content: "";
+    display: block;
+    width: 36%;
+    height: 6px;
+    background: #111;
+    border-radius: 4px;
+    margin: 6px auto 8px;
+  }
+
+  .gallery-screen {
+    width: 100%;
+    aspect-ratio: 9/19.5;
+    border-radius: 20px;
+    background: #1c1c1e;
+    object-fit: cover;
+    display: block;
+  }
+
+  .gallery-placeholder {
+    width: 100%;
+    aspect-ratio: 9/19.5;
+    border-radius: 20px;
+    background: linear-gradient(160deg, #2c2c2e, #1c1c1e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #636366;
+    font-size: 0.8rem;
+  }
+
+  .gallery-caption {
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* ========== FOOTER ========== */
+  .security {
+    margin-top: 48px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .security-pill {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    border-radius: var(--radius-pill);
+    max-width: 480px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .security-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: #30d158;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .hero {
+      padding-top: 40px;
+    }
+    .app-name {
+      font-size: 1.9rem;
+    }
+    .slogan {
+      font-size: 1rem;
+    }
+    .step-card {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .phone-frame {
+      width: 110px;
+    }
+    .copy-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .gallery-item {
+      flex: 0 0 170px;
+    }
+  }
+
+  @media (min-width: 700px) {
+    .ios-steps {
+      grid-template-columns: 1fr 1fr;
+    }
+    .gallery {
+      justify-content: center;
+      overflow: visible;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div class="container">
+    <!-- HERO -->
+    <header class="hero">
+      <div class="app-icon-wrap">
+        <img src="icon.png" alt="Casey Chat" class="app-icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="phone-placeholder" style="display:none; border-radius:22px; aspect-ratio:1; font-size:0.75rem;">icon.png</div>
+      </div>
+      <h1 class="app-name">Casey Chat</h1>
+      <p class="slogan">Быстрый, безопасный и красивый мессенджер с аудио- и видеозвонками</p>
+
+      <!-- Device Switcher -->
+      <div class="switcher-wrap">
+        <div class="pill-switcher" data-active="android" id="deviceSwitcher">
+          <div class="pill-indicator"></div>
+          <button class="pill-btn active" data-tab="android">Android</button>
+          <button class="pill-btn" data-tab="ios">iOS</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- TAB CONTENT -->
+    <div class="tab-content">
+      <!-- Android -->
+      <div class="tab-pane active" id="tab-android">
+        <a href="Casey Chat.apk" download class="download-btn">
+          <svg class="android-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.463 11.463 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.78 10.78 0 0 0 1 18.64h22a10.78 10.78 0 0 0-5.4-9.16zM7 15.25c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25zm10 0c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z"/>
+          </svg>
+          Скачать APK для Android
+          <span class="version-tag">v1.0</span>
+        </a>
+
+        <div class="steps-tip glass">
+          <strong>Как установить:</strong><br>
+          1. Скачайте файл <strong>Casey Chat.apk</strong><br>
+          2. Нажмите «Установить» (если телефон спросит разрешение на установку из этого источника — разрешите)
+        </div>
+      </div>
+
+      <!-- iOS -->
+      <div class="tab-pane" id="tab-ios">
+        <div class="ios-steps">
+          <!-- Step 1 -->
+          <div class="step-card glass">
+            <div class="step-num">1</div>
+            <div class="step-body">
+              <div class="step-title">Откройте в Safari</div>
+              <div class="step-desc">
+                Откройте браузер Safari на iPhone, вставьте ссылку в адресную строку и нажмите «Перейти».
+              </div>
+              <div class="copy-row">
+                <div class="link-box" id="iosLink">https://agasanadam10-commits.github.io/chat/</div>
+                <button class="copy-btn" id="copyBtn">Скопировать ссылку</button>
+              </div>
+            </div>
+            <div class="phone-frame">
+              <img src="ios-step1.png" alt="Шаг 1" class="phone-screen" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <div class="phone-placeholder" style="display:none">ios-step1.png</div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step-card glass">
+            <div class="step-num">2</div>
+            <div class="step-body">
+              <div class="step-title">Нажмите «Поделиться»</div>
+              <div class="step-desc">
+                Внизу экрана Safari нажмите кнопку «Поделиться» (квадрат со стрелкой вверх).
+              </div>
+            </div>
+            <div class="phone-frame">
+              <img src="ios-step2.png" alt="Шаг 2" class="phone-screen" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <div class="phone-placeholder" style="display:none">ios-step2.png</div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step-card glass">
+            <div class="step-num">3</div>
+            <div class="step-body">
+              <div class="step-title">Добавьте на экран «Домой»</div>
+              <div class="step-desc">
+                Пролистайте меню вниз, выберите «На экран „Домой“» и нажмите «Добавить» в правом верхнем углу.
+              </div>
+            </div>
+            <div class="phone-frame">
+              <img src="ios-step3.png" alt="Шаг 3" class="phone-screen" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <div class="phone-placeholder" style="display:none">ios-step3.png</div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step-card glass">
+            <div class="step-num">4</div>
+            <div class="step-body">
+              <div class="step-title">Готово!</div>
+              <div class="step-desc">
+                Откройте «Casey Chat» с рабочего стола и разрешите уведомления.
+              </div>
+            </div>
+            <div class="phone-frame">
+              <img src="ios-step4.png" alt="Шаг 4" class="phone-screen" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+              <div class="phone-placeholder" style="display:none">ios-step4.png</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GALLERY -->
+    <h2 class="section-title">Как выглядит Casey Chat</h2>
+    <div class="gallery">
+      <div class="gallery-item">
+        <div class="gallery-phone">
+          <img src="screen1.png" alt="Чаты" class="gallery-screen" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <div class="gallery-placeholder" style="display:none">screen1.png</div>
+        </div>
+        <div class="gallery-caption">Чаты в стиле Liquid Glass</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-phone">
+          <img src="screen2.png" alt="Звонки" class="gallery-screen" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <div class="gallery-placeholder" style="display:none">screen2.png</div>
+        </div>
+        <div class="gallery-caption">Чёткие аудио- и видеозвонки</div>
+      </div>
+      <div class="gallery-item">
+        <div class="gallery-phone">
+          <img src="screen3.png" alt="Сообщения" class="gallery-screen" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+          <div class="gallery-placeholder" style="display:none">screen3.png</div>
+        </div>
+        <div class="gallery-caption">Мгновенные сообщения</div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="security">
+      <div class="security-pill glass">
+        <svg class="security-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+        <span>Все данные и соединение надёжно зашифрованы. Прямая P2P-связь и защита переписки.</span>
+      </div>
+    </footer>
+  </div>
+
+<script>
+  // Device switcher
+  const switcher = document.getElementById('deviceSwitcher');
+  const buttons = switcher.querySelectorAll('.pill-btn');
+  const panes = document.querySelectorAll('.tab-pane');
+
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+
+      // Update switcher
+      switcher.dataset.active = tab;
+      buttons.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      // Update panes with animation
+      panes.forEach(pane => {
+        if (pane.id === `tab-${tab}`) {
+          pane.classList.add('active');
+        } else {
+          pane.classList.remove('active');
+        }
+      });
+    });
+  });
+
+  // Copy link
+  const copyBtn = document.getElementById('copyBtn');
+  const iosLink = document.getElementById('iosLink');
+
+  copyBtn.addEventListener('click', async () => {
+    const text = iosLink.textContent.trim();
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = 'Скопировано!';
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        copyBtn.textContent = 'Скопировать ссылку';
+        copyBtn.classList.remove('copied');
+      }, 2000);
+    } catch (e) {
+      // Fallback
+      const range = document.createRange();
+      range.selectNode(iosLink);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      document.execCommand('copy');
+      window.getSelection().removeAllRanges();
+      copyBtn.textContent = 'Скопировано!';
+      copyBtn.classList.add('copied');
+      setTimeout(() => {
+        copyBtn.textContent = 'Скопировать ссылку';
+        copyBtn.classList.remove('copied');
+      }, 2000);
+    }
+  });
+</script>
+</body>
+</html>
